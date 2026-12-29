@@ -67,7 +67,8 @@ table{border-collapse:collapse;font-size:.85rem;width:100%}td,th{border-bottom:1
 <div class="lg"><span><i style="background:var(--ph)"></i>X-ray reference</span><span><i style="background:var(--lem)"></i>LEM carbon</span><span><i style="background:var(--mkm)"></i>MKM carbon</span></div>
 <div class="scroll"><svg id="ch" viewBox="0 0 640 270" role="img" aria-label="Survival curves"></svg></div>
 <div class="stats" id="stats" style="margin-top:8px"></div></div>
-<p class="note">LEM here is a 2D slice with a fixed seed so curves stay comparable; use the random-tracks button to see how much one cell’s luck varies. MKM treats lineal energy as equal to LET.</p>
+<p class="note">LEM here is a 2D slice with a fixed seed so curves stay comparable; use the random-tracks button to see how much one cell’s luck varies.</p>
+<p class="note"><b>Simplification:</b> the MKM here uses the average LET (from the energy-to-LET table) in place of lineal energy, the energy actually deposited in one small domain, which varies from hit to hit. Real MKM calculations use measured or simulated lineal-energy distributions, so the MKM numbers shown are approximate.</p>
 </main>
 
 <dialog id="guide"><div class="top"><h2 style="font-size:1.15rem">Guide notes</h2><button class="btn" id="gClose">Close</button></div>
@@ -82,6 +83,7 @@ table{border-collapse:collapse;font-size:.85rem;width:100%}td,th{border-bottom:1
 <h3>Why they differ</h3>
 <p>LEM builds the answer from the spatial pattern of dose and a cut-off. MKM builds it from domain-scale energy and a saturation. They agree roughly at moderate LET and can diverge near the Bragg peak. This is why clinics that switch models convert their dose limits.</p>
 <h3>Limits of this simulator</h3>
+<p><b>LET stands in for lineal energy.</b> In the MKM, lineal energy (y) is the energy deposited in one tiny domain, and it varies from hit to hit. This simulator skips that variation and uses the average LET from its energy table as y. The table values are approximate, so check them against a published source.</p>
 <p>One ion type and energy, 2D slice, no fragments, no oxygen effect, no repair time, no real cell nuclei shapes. The real LEM versions and modified MKM used in treatment planning software include these.</p>
 <h3>Names to search</h3>
 <p>Scholz and Kraft (LEM, GSI); Hawkins (MKM); Inaniwa and colleagues (modified MKM, NIRS); Elsässer (later LEM versions). Planning software such as RayStation implements LEM and MKM.</p></dialog>
