@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Biophysical Simulator to Predict Heavy-Ion Cell Death</title>
+<meta name="claude:search" content="An interactive three-tab science simulator about how heavy ions such as carbon kill cells compared with X-rays. A beginner tab explains the terms, a math tab has sliders for the linear-quadratic survival curve, and a simulation tab compares the LEM and MKM models. Looks like a clean teaching tool with charts and sliders; also called a radiobiology or radiation-damage model demo.">
+<style>
+:root{--bg:#f1f3f0;--panel:#fff;--ink:#17211d;--mute:#5a6862;--line:#d3dad6;--ph:#6b7280;--lem:#c2410c;--mkm:#0f766e;--acc:#1d4ed8;--soft:#e6ece8;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1714;--panel:#17221e;--ink:#e7efeb;--mute:#9db1a9;--line:#2a3a34;--ph:#9ca3af;--lem:#fb923c;--mkm:#2dd4bf;--acc:#7aa2ff;--soft:#1f2d28;color-scheme:dark}.bar div{color:#0b1220}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Georgia,"Times New Roman",serif}
+main{max-width:1060px;margin:0 auto;padding:18px 16px 48px}
+h1{font:700 1.65rem/1.2 "Trebuchet MS",Verdana,sans-serif;margin:0 0 6px}
+h2{font:700 1.05rem/1.3 "Trebuchet MS",Verdana,sans-serif;margin:0 0 6px}
+h3{font:700 .95rem "Trebuchet MS",Verdana,sans-serif;margin:14px 0 4px}
+p{margin:0 0 10px}.lede{color:var(--mute);max-width:72ch}.note{font-size:.82rem;color:var(--mute)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin-top:14px;transition:box-shadow .2s}
+.card.hl{box-shadow:0 0 0 3px var(--acc)}
+.g2{display:grid;gap:14px;grid-template-columns:1fr 1fr}.g2 .card{margin-top:14px}
+@media(max-width:760px){.g2{grid-template-columns:1fr}}
+button,select{font:600 .85rem "Trebuchet MS",Verdana,sans-serif}
+.btn{padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.btn.p{background:var(--acc);color:#fff;border-color:var(--acc)}
+.steps{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.steps button[aria-pressed=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+label{display:block;font:600 .85rem "Trebuchet MS",Verdana,sans-serif;margin:8px 0 2px}label span{float:right;color:var(--acc)}
+input[type=range]{width:100%;accent-color:var(--acc)}
+button:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--lem);outline-offset:2px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:14px 0 0;border-bottom:2px solid var(--line);padding-bottom:8px}
+.tabs button{padding:9px 16px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.tabs button[aria-selected=true]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sub{font:700 .8rem "Trebuchet MS",Verdana,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute);margin:0 0 4px}
+.terms{display:grid;gap:10px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.term{background:var(--soft);border-radius:8px;padding:10px 12px}.term b{display:block;font:700 .95rem "Trebuchet MS",Verdana,sans-serif}
+.term p{margin:2px 0 0;font-size:.9rem}
+canvas{width:100%;max-width:340px;height:auto;aspect-ratio:1;display:block;margin:0 auto;border-radius:8px;background:#0b1220}
+.scroll{overflow-x:auto}svg{width:100%;min-width:420px;height:auto;display:block}svg text{fill:var(--mute);font:11px "Trebuchet MS",Verdana,sans-serif}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:8px}
+.stat{background:var(--soft);border-radius:8px;padding:7px 10px;font:.75rem "Trebuchet MS",Verdana,sans-serif;color:var(--mute)}.stat b{display:block;font-size:1.2rem;color:var(--ink)}
+.lg{display:flex;gap:14px;flex-wrap:wrap;font:.8rem "Trebuchet MS",Verdana,sans-serif;color:var(--mute)}.lg i{display:inline-block;width:18px;height:3px;margin-right:5px;vertical-align:middle}
+.bar{display:flex;height:34px;border-radius:8px;overflow:hidden;gap:2px;background:var(--soft)}
+.bar div{display:flex;align-items:center;justify-content:center;color:#fff;font:700 .75rem "Trebuchet MS",Verdana,sans-serif;white-space:nowrap;overflow:hidden;min-width:0}
+code{font:.85rem Consolas,monospace;background:var(--soft);padding:1px 5px;border-radius:4px}
+table{border-collapse:collapse;font-size:.85rem;width:100%}td,th{border-bottom:1px solid var(--line);padding:4px 6px;text-align:left}
+details summary{cursor:pointer;font:700 .95rem "Trebuchet MS",Verdana,sans-serif}
+.purpose{background:var(--soft);border-left:4px solid var(--acc);border-radius:8px;padding:10px 14px;margin-top:14px}
+.purpose p{margin:0 0 6px}.purpose p:last-child{margin:0}
+.tabcards{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));margin-top:14px}
+a.tc{display:block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;color:var(--ink);text-decoration:none}
+a.tc:hover,a.tc:focus-visible{box-shadow:0 0 0 3px var(--acc);outline:none}
+a.tc h2{margin:0 0 4px}a.tc p{font-size:.92rem;margin:0 0 8px}a.tc ul{margin:0 0 10px;padding-left:18px;font-size:.88rem;color:var(--mute)}
+a.tc .go{font:700 .85rem "Trebuchet MS",Verdana,sans-serif;color:var(--acc)}
+.hero{background:linear-gradient(135deg,#0b1220,#134e4a);color:#fff;border-radius:14px;padding:22px 20px 14px;margin-top:14px;text-align:center}
+.hero-t{font:700 1.7rem/1.2 "Trebuchet MS",Verdana,sans-serif;margin:0 0 6px;color:#fff}
+.hero-s{color:#cbd5e1;max-width:56ch;margin:0 auto 10px}
+.hero-svg{width:100%;max-width:560px;min-width:0;margin:0 auto}
+.hero-svg text{font:700 14px "Trebuchet MS",Verdana,sans-serif;fill:#e2e8f0}.hero-svg .vs{fill:#94a3b8;font-size:15px}
+.glance{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-top:14px;text-align:center}
+.gnums{display:flex;gap:34px;justify-content:center;margin-top:4px}
+.gn b{display:block;font:700 2.3rem/1.1 "Trebuchet MS",Verdana,sans-serif}.gl{font:700 .8rem "Trebuchet MS",Verdana,sans-serif;letter-spacing:.08em}
+.sect{margin:22px 0 0;font-size:1.15rem}
+a.tc{border-top:5px solid var(--c)}a.tc.wide{margin-top:12px}a.tc .go{color:var(--acc)}
+.badge{display:inline-flex;width:30px;height:30px;border-radius:50%;background:var(--c);color:#fff;align-items:center;justify-content:center;font:700 .95rem "Trebuchet MS",Verdana,sans-serif;margin-bottom:6px}
+.strip{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:14px}
+.pill{background:var(--c);color:#fff;border-radius:999px;padding:6px 12px;font:700 .8rem "Trebuchet MS",Verdana,sans-serif}.strip i{font-style:normal;color:var(--mute)}
+.flow{margin-top:4px}
+.fs{position:relative;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--c);border-radius:10px;padding:14px 16px 14px 58px;margin-top:14px}
+.fs+.fs{margin-top:28px}.fs+.fs::before{content:"\2193";position:absolute;left:18px;top:-25px;font:700 1.2rem "Trebuchet MS",Verdana,sans-serif;color:var(--mute)}
+.fs .badge{position:absolute;left:14px;top:14px;margin:0}
+.fs h2{margin:0 0 4px;font-size:1.15rem}.lead{font-size:1.02rem;margin:0 0 10px}
+.callout{background:var(--soft);border-radius:8px;padding:10px 12px;margin:0 0 10px;font-size:.95rem}
+dl{margin:0 0 8px}dl>div{display:grid;grid-template-columns:minmax(120px,200px) 1fr;gap:2px 14px;padding:7px 0;border-top:1px solid var(--line)}
+dt{font:700 .9rem "Trebuchet MS",Verdana,sans-serif}dd{margin:0;font-size:.93rem}
+@media(max-width:640px){dl>div{grid-template-columns:1fr}.fs{padding-left:52px}.fs .badge{left:12px}}
+.how{padding-left:20px;margin:0 0 10px}.how li{margin:0 0 6px}
+.artlist{display:grid;gap:12px;margin-top:14px}
+a.art,div.art{display:block;background:var(--panel);border:1px solid var(--line);border-left:6px solid var(--acc);border-radius:10px;padding:14px 16px;color:var(--ink);text-decoration:none}
+a.art:hover,a.art:focus-visible{box-shadow:0 0 0 3px var(--acc);outline:none}div.art{border-left-color:var(--line)}
+.art .n{font:700 .75rem "Trebuchet MS",Verdana,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:var(--mute)}.art h2{margin:2px 0 4px}.art p{margin:0 0 6px;font-size:.93rem}
+.art .go{font:700 .85rem "Trebuchet MS",Verdana,sans-serif;color:var(--acc)}.art .soon{font:700 .85rem "Trebuchet MS",Verdana,sans-serif;color:var(--mute)}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<h1>Biophysical Simulator to Predict Heavy-Ion Cell Death</h1>
+<p class="lede">Compare the LEM and MKM models to see how heavy ions kill cells, and why the models give different answers. Pick a tab on the home page to begin.</p>
+
+<div class="tabs" role="tablist" aria-label="Simulator sections">
+<button role="tab" id="t-home" aria-selected="true" aria-controls="p-home">Home</button>
+<button role="tab" id="t-start" aria-selected="false" aria-controls="p-start">1. Quick reference</button>
+<button role="tab" id="t-math" aria-selected="false" aria-controls="p-math">2. The math</button>
+<button role="tab" id="t-sim" aria-selected="false" aria-controls="p-sim">3. Simulator</button>
+<button role="tab" id="t-articles" aria-selected="false" aria-controls="p-articles">Articles</button>
+</div>
+
+<section id="p-home" role="tabpanel" aria-labelledby="t-home">
+<div class="hero">
+<h2 class="hero-t">How do heavy ions kill cells?</h2>
+<p class="hero-s">Explore two famous radiation models, LEM and MKM, and see why they do not always agree.</p>
+<svg class="hero-svg" viewBox="0 0 560 190" role="img" aria-label="Two cell nuclei. An X-ray leaves scattered dots of damage. A heavy ion leaves one dense line of damage.">
+<defs><radialGradient id="nuc" cx="50%" cy="45%" r="60%"><stop offset="0" stop-color="#1e3a5f"/><stop offset="1" stop-color="#0b1220"/></radialGradient></defs>
+<circle cx="120" cy="90" r="66" fill="url(#nuc)" stroke="#94a3b8" stroke-width="2"/>
+<g fill="#cbd5e1"><circle cx="85" cy="60" r="3"/><circle cx="140" cy="48" r="3"/><circle cx="160" cy="95" r="3"/><circle cx="100" cy="118" r="3"/><circle cx="68" cy="95" r="3"/><circle cx="130" cy="130" r="3"/><circle cx="112" cy="82" r="3"/></g>
+<text x="120" y="178" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">X-ray: spread out</text>
+<text class="vs" x="280" y="96" text-anchor="middle" fill="#94a3b8" font-size="15" font-weight="700">vs</text>
+<circle cx="440" cy="90" r="66" fill="url(#nuc)" stroke="#94a3b8" stroke-width="2"/>
+<line x1="408" y1="30" x2="470" y2="150" stroke="#fb923c" stroke-width="5" stroke-linecap="round"/>
+<line x1="408" y1="30" x2="470" y2="150" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+<g fill="#fdba74"><circle cx="420" cy="52" r="3"/><circle cx="430" cy="70" r="3"/><circle cx="440" cy="90" r="3"/><circle cx="450" cy="110" r="3"/><circle cx="460" cy="130" r="3"/></g>
+<text x="440" y="178" text-anchor="middle" fill="#e2e8f0" font-size="14" font-weight="700">Heavy ion: one dense track</text>
+</svg>
+</div>
+
+<div class="glance"><p class="sub">Same beam, same cell, two answers</p>
+<div class="gnums"><div class="gn"><span class="gl" style="color:var(--lem)">LEM</span><b id="gL">–</b></div><div class="gn"><span class="gl" style="color:var(--mkm)">MKM</span><b id="gM">–</b></div></div>
+<p class="note" id="gT" style="margin:6px 0 0"></p></div>
+
+<h2 class="sect">Choose where to go</h2>
+<div class="tabcards">
+<a class="tc" href="#start" data-go="start" style="--c:#1d4ed8"><span class="badge">1</span><h2>Quick reference</h2>
+<p><b>The point:</b> learn the words first, in a simple story from particle to prediction.</p><span class="go">Open →</span></a>
+<a class="tc" href="#math" data-go="math" style="--c:#c2410c"><span class="badge">2</span><h2>The math</h2>
+<p><b>The point:</b> see the one formula both models use. Move α and β and watch the curve change.</p><span class="go">Open →</span></a>
+<a class="tc" href="#simulation" data-go="sim" style="--c:#0f766e"><span class="badge">3</span><h2>Simulator</h2>
+<p><b>The point:</b> compare how LEM and MKM predict heavy-ion cell death, and see where they split.</p><span class="go">Open →</span></a>
+</div>
+<a class="tc wide" href="#articles" data-go="articles" style="--c:#6b7280"><h2>Read the articles</h2><p>The write-ups behind this project, with links.</p><span class="go">Open →</span></a>
+<p class="note" style="margin-top:14px">Everything here is illustrative, not clinical. Parameters are textbook-style.</p>
+</section>
+
+<section id="p-start" role="tabpanel" aria-labelledby="t-start" hidden>
+<div class="purpose"><p><b>What this tab is for:</b> getting comfortable with the vocabulary before you use the tools.</p><p>Follow the story from top to bottom. Every term sits in one of four steps.</p></div>
+
+<div class="strip" aria-label="The four steps">
+<span class="pill" style="--c:#1d4ed8">1 A particle hits a cell</span><i>→</i>
+<span class="pill" style="--c:#0f766e">2 We measure it</span><i>→</i>
+<span class="pill" style="--c:#c2410c">3 We calculate damage</span><i>→</i>
+<span class="pill" style="--c:#6d28d9">4 Models predict survival</span></div>
+
+<div class="flow">
+<div class="fs" style="--c:#1d4ed8"><span class="badge">1</span><h2>A particle hits a cell</h2>
+<p class="lead">Radiation is made of tiny, fast particles. When one passes through the nucleus of a cell, where the DNA lives, it can do damage.</p>
+<div class="callout"><b>Why ions are worse:</b> an X-ray is like a light drizzle, spread thin. A heavy ion is like a cannonball. All its energy lands in one thin line, so a single hit can break both sides of the DNA.</div>
+<dl><div><dt>Heavy ion</dt><dd>The nucleus of an atom, like carbon, speeding along. Used to treat cancer and found in space radiation.</dd></div>
+<div><dt>X-ray</dt><dd>Light-like radiation that spreads its energy out thinly. We compare ions against it.</dd></div>
+<div><dt>Track</dt><dd>The thin line of energy an ion leaves behind as it passes through.</dd></div>
+<div><dt>Cell nucleus</dt><dd>The part of the cell that holds the DNA. The simulator draws a slice of it.</dd></div></dl></div>
+
+<div class="fs" style="--c:#0f766e"><span class="badge">2</span><h2>We measure it</h2>
+<p class="lead">To compare beams we need numbers for how much radiation there is and how dense each track is.</p>
+<dl><div><dt>Dose (Gy)</dt><dd>How much radiation energy the cells absorbed. One gray is one joule per kilogram.</dd></div>
+<div><dt>Beam energy (MeV/u)</dt><dd>How fast the ion is moving. Fast ions lose energy slowly. As an ion slows down, it loses energy faster.</dd></div>
+<div><dt>LET (keV/µm)</dt><dd>Energy dropped per distance along the track. Higher LET means a denser track and more damage.</dd></div>
+<div><dt>Bragg peak</dt><dd>The spot near the end of the path where the ion slows to a stop and drops the most energy. In treatment, it is placed on the tumor.</dd></div></dl></div>
+
+<div class="fs" style="--c:#c2410c"><span class="badge">3</span><h2>We calculate damage</h2>
+<p class="lead">One standard formula turns dose into damage: <code>damage = α × D + β × D²</code>, and survival = e to the minus damage.</p>
+<dl><div><dt>Survival</dt><dd>The share of cells that can still divide. 100% means no harm. 10% means 9 in 10 cells are lost.</dd></div>
+<div><dt>α (alpha), the linear coefficient</dt><dd>One-hit damage. One particle does enough harm on its own. It grows in a straight line with dose.</dd></div>
+<div><dt>β (beta), the quadratic coefficient</dt><dd>Two-hit damage. Two particles land close together and add up. It grows with dose squared, so it matters more at high doses.</dd></div>
+<div><dt>Radiosensitivity parameters</dt><dd>The name for α and β together. They say how sensitive a cell is to radiation, and change with cell type and radiation type.</dd></div></dl>
+<button class="btn" data-go="math">See it move in the math tab</button></div>
+
+<div class="fs" style="--c:#6d28d9"><span class="badge">4</span><h2>Two models predict the result</h2>
+<p class="lead">Ions pack their damage into tracks, which the simple formula misses. LEM and MKM are two different ways to fix that.</p>
+<dl><div><dt>LEM</dt><dd>Local Effect Model. Maps the dose around each track, asks what X-rays would do at each spot, and averages over the nucleus.</dd></div>
+<div><dt>MKM</dt><dd>Microdosimetric Kinetic Model. Splits the nucleus into tiny zones and scores damage in each zone from its energy.</dd></div>
+<div><dt>Domain</dt><dd>One of those tiny zones in the MKM, about 0.4 µm in radius.</dd></div>
+<div><dt>Lineal energy</dt><dd>Energy deposited in one tiny zone. It varies from hit to hit. This simulator uses the average LET in its place.</dd></div>
+<div><dt>Saturation</dt><dd>In the MKM, extra energy past a point stops adding damage (overkill), so the curve flattens at high LET.</dd></div>
+<div><dt>Cut-off</dt><dd>In the LEM, spots with extreme dose (over 30 Gy here) get extra damage in a straight line, not unlimited credit.</dd></div>
+<div><dt>RBE (RBE₁₀)</dt><dd>How many times better the ion is than X-rays at killing cells: X-ray dose divided by the ion dose that leaves 10% alive. RBE 2 means half the dose does the same job.</dd></div></dl>
+<div class="callout"><b>The gap:</b> same beam, same cell, but LEM and MKM can give different answers. That is what the simulator shows.</div>
+<button class="btn" data-go="sim">Try it in the simulator</button></div>
+</div>
+
+<div class="card"><h2>How to use the simulator</h2>
+<ol class="how">
+<li><b>Try the math first (tab 2).</b> Move the α and β sliders to see how the survival curve bends.</li>
+<li><b>Open the simulator (tab 3).</b> The <b>beam energy</b> slider moves along the ion’s path: left is a fast ion near the entrance (low LET), right is a slow ion near the tumor (high LET).</li>
+<li><b>Set the dose,</b> then click <b>Fire new random tracks</b> to see how one cell’s luck varies.</li>
+<li><b>Click through the five steps</b> at the top. The highlighted panels show what each step is about.</li>
+<li><b>Read the chart.</b> Grey is X-rays, orange is LEM, teal is MKM. When orange and teal separate, that is the gap.</li></ol>
+<p class="note">Everything here is illustrative, not clinical. The MKM uses average LET in place of lineal energy.</p>
+<button class="btn" data-go="home">Home</button> <button class="btn p" data-go="math">Next: the math</button> <button class="btn" data-go="sim">Skip to the simulator</button></div>
+</section>
+
+<section id="p-math" role="tabpanel" aria-labelledby="t-math" hidden>
+<div class="purpose"><p><b>What this tab is for:</b> understanding the one formula that both models are built on.</p><p>Move the α and β sliders and watch the survival curve change. You will see why a heavy ion, with a much larger α, kills cells more efficiently than an X-ray.</p></div>
+<div class="card"><h2>The linear-quadratic model</h2>
+<p>Both models start from one simple formula for how much damage a dose does:</p>
+<p><code>damage = α × D + β × D²</code> and <code>survival = e^(−damage)</code></p>
+<p><b>D</b> is the dose. α and β are the <b>radiosensitivity parameters</b>: numbers that say how sensitive the cells are to the radiation. <b>α</b> is the <b>linear coefficient</b>: the <b>α × D</b> part is one-hit damage, where one particle does the job alone, so it grows in a straight line with dose. <b>β</b> is the <b>quadratic coefficient</b>: the <b>β × D²</b> part is two-hit damage, where two particles land close together, so it grows with the dose squared and matters more at high doses.</p></div>
+
+<div class="g2">
+<div class="card"><h2>Try it</h2>
+<p class="note">Presets set α and β for you. The dashed grey line is always the X-ray reference.</p>
+<button class="btn" id="pX">X-ray example</button> <button class="btn" id="pC">Carbon ion example</button>
+<label for="al">α, linear (one-hit) <span id="alV"></span></label><input id="al" type="range" min="0" max="1.5" step="0.01" value="0.53">
+<label for="be">β, quadratic (two-hit) <span id="beV"></span></label><input id="be" type="range" min="0" max="0.2" step="0.005" value="0.05">
+<label for="dd">Dose to look at <span id="ddV"></span></label><input id="dd" type="range" min="0.5" max="8" step="0.1" value="2">
+<p class="note" style="margin-top:8px">The X-ray values are α = 0.19 and β = 0.05, a typical tumor cell line. The carbon example uses the α that the MKM in tab 3 gives for carbon at 100 MeV/u. Real α and β also change with cell type.</p></div>
+<div class="card"><h2>Your curve</h2>
+<div class="lg"><span><i style="background:var(--ph)"></i>X-ray reference (dashed)</span><span><i style="background:var(--lem)"></i>Your α and β</span></div>
+<div class="scroll"><svg id="mc" viewBox="0 0 640 270" role="img" aria-label="Cell survival against dose for X-rays and for your chosen alpha and beta"></svg></div>
+<div class="stats" id="mstats" style="margin-top:8px"></div></div></div>
+
+<div class="card"><h2>Where the damage comes from at this dose</h2>
+<div class="bar" id="split" role="img" aria-label="Share of damage from one-hit and two-hit parts"></div>
+<p class="note" id="splitT" style="margin-top:8px"></p></div>
+
+<div class="card"><h2>Things to try</h2>
+<p><b>1.</b> Click <b>X-ray example</b>, then raise the dose. The curve bends downward because β takes over.</p>
+<p><b>2.</b> Click <b>Carbon ion example</b>. α is much bigger, so the curve is steeper and straighter. Compare the RBE number.</p>
+<p><b>3.</b> Set β to 0. The curve becomes a straight line on this chart, which is one-hit damage only.</p>
+<p><b>4.</b> Set α to 0. Only the two-hit part is left. Real cells always have some α, but the slider lets you see the effect.</p>
+<button class="btn" data-go="start">Back</button> <button class="btn p" data-go="sim">Next: the simulator</button></div>
+</section>
+
+<section id="p-sim" role="tabpanel" aria-labelledby="t-sim" hidden>
+<div class="purpose"><p><b>What this tab is for:</b> comparing how the two models, LEM and MKM, predict heavy-ion cell death.</p><p>Choose a beam energy and dose, watch each model work on a virtual cell, and see where their predictions split apart. That split is the gap this project studies.</p></div>
+<div class="card"><h2>Walkthrough</h2><div class="steps" id="steps" role="group" aria-label="Steps"></div><div id="stepText" aria-live="polite"></div>
+<button class="btn" id="prev">Back</button> <button class="btn p" id="next">Next step</button></div>
+
+<div class="card"><h2>Controls</h2>
+<div class="g2" style="margin-top:0">
+<div><label for="en">Carbon beam energy <span id="enV"></span></label><input id="en" type="range" min="0" max="100" value="55">
+<p class="note">High energy = entrance of the Bragg curve (low LET). Low energy = near the tumor at the peak (high LET).</p></div>
+<div><label for="ds">Dose to show in the cell <span id="dsV"></span></label><input id="ds" type="range" min="0.5" max="6" step="0.1" value="2">
+<button class="btn" id="rs">Fire new random tracks</button></div></div></div>
+
+<div class="g2">
+<div class="card" id="pLem"><p class="sub">LEM</p><h2>Local dose inside the cell nucleus</h2>
+<canvas id="cv1" width="320" height="320" role="img" aria-label="LEM view: local dose map of a cell nucleus hit by ion tracks"></canvas>
+<p class="note" style="margin-top:8px">Each white dot is where an ion passes through. Brighter = higher local dose. LEM looks up the X-ray damage for every spot and averages them.</p></div>
+<div class="card" id="pMkm"><p class="sub">MKM</p><h2>Small domains inside the nucleus</h2>
+<canvas id="cv2" width="320" height="320" role="img" aria-label="MKM view: domain map showing specific energy per domain"></canvas>
+<p class="note" style="margin-top:8px">The nucleus is split into tiny domains. MKM scores damage per domain from its energy, and caps the benefit of very high energy (saturation).</p></div></div>
+
+<div class="card" id="pChart"><h2>Cell survival: X-ray, LEM and MKM</h2>
+<div class="lg"><span><i style="background:var(--ph)"></i>X-ray reference</span><span><i style="background:var(--lem)"></i>LEM carbon</span><span><i style="background:var(--mkm)"></i>MKM carbon</span></div>
+<div class="scroll"><svg id="ch" viewBox="0 0 640 270" role="img" aria-label="Survival curves for X-ray, LEM and MKM"></svg></div>
+<div class="stats" id="stats" style="margin-top:8px"></div></div>
+<p class="note">LEM here is a 2D slice with a fixed seed so curves stay comparable; use the random-tracks button to see how much one cell’s luck varies.</p>
+<p class="note"><b>Simplification:</b> the MKM here uses the average LET (from the energy-to-LET table) in place of lineal energy, the energy actually deposited in one small domain, which varies from hit to hit. Real MKM calculations use measured or simulated lineal-energy distributions, so the MKM numbers shown are approximate.</p>
+
+<div class="card"><details><summary>Guide notes (the details)</summary>
+<h3>The shared starting point</h3>
+<p>Both models start from X-ray survival, the linear-quadratic curve: <code>−ln S = αₓD + βₓD²</code>. Here αₓ = 0.19 /Gy and βₓ = 0.05 /Gy² (a typical tumor cell line). RBE₁₀ is the X-ray dose that gives 10% survival divided by the ion dose that gives the same 10%.</p>
+<h3>LET and the track</h3>
+<p>LET (keV/µm) is energy lost per length. Dose around a track falls roughly as 1/r² from a tiny core out to a maximum range <code>rmax ≈ 0.05·E^1.7</code> µm (E in MeV per nucleon). The core is extremely dense, which is why ions are so damaging.</p>
+<h3>LEM, step by step</h3>
+<table><tr><td>1</td><td>Place random tracks across the nucleus (a 4 µm radius disc).</td></tr><tr><td>2</td><td>At each spot, add up dose from every nearby track.</td></tr><tr><td>3</td><td>Look up X-ray damage for that local dose. Above Dcut (30 Gy) the curve is a straight line, so extreme doses don’t get unlimited credit.</td></tr><tr><td>4</td><td>Average over the nucleus: <code>−ln S = mean of [−ln Sₓ(d_local)]</code>. A small extra term covers the unresolved track core.</td></tr></table>
+<h3>MKM, step by step</h3>
+<table><tr><td>1</td><td>Divide the nucleus into domains of radius rd = 0.42 µm.</td></tr><tr><td>2</td><td>Lethal damage per domain grows with specific energy, but saturates at high lineal energy: <code>y* = (y₀²/y)(1 − e^(−y²/y₀²))</code>, y₀ = 150 keV/µm.</td></tr><tr><td>3</td><td><code>α = α₀ + β · (0.1602 / π rd²) · y*</code>, with α₀ = 0.13 and β = 0.05.</td></tr><tr><td>4</td><td>Survival is again <code>−ln S = αD + βD²</code> with the new α.</td></tr></table>
+<h3>Why they differ</h3>
+<p>LEM builds the answer from the spatial pattern of dose and a cut-off. MKM builds it from domain-scale energy and a saturation. They agree roughly at moderate LET and can diverge near the Bragg peak. This is why clinics that switch models convert their dose limits.</p>
+<h3>Limits of this simulator</h3>
+<p><b>LET stands in for lineal energy.</b> In the MKM, lineal energy (y) is the energy deposited in one tiny domain, and it varies from hit to hit. This simulator skips that variation and uses the average LET from its energy table as y. The table values are approximate, so check them against a published source.</p>
+<p>One ion type and energy, 2D slice, no fragments, no oxygen effect, no repair time, no real cell nuclei shapes. The real LEM versions and modified MKM used in treatment planning software include these.</p>
+<h3>Names to search</h3>
+<p>Scholz and Kraft (LEM, GSI); Hawkins (MKM); Inaniwa and colleagues (modified MKM, NIRS); Elsässer (later LEM versions). Planning software such as RayStation implements LEM and MKM.</p></details></div>
+<button class="btn" data-go="math">Back to the math</button>
+</section>
+<section id="p-articles" role="tabpanel" aria-labelledby="t-articles" hidden>
+<div class="purpose"><p><b>What this tab is for:</b> reading the write-ups behind this project.</p><p>Each article goes deeper into the models, the simulator and the questions they raise.</p></div>
+<div class="artlist" id="artList"></div>
+<button class="btn" data-go="home" style="margin-top:14px">Home</button>
+</section>
+</main>
+
+<script>
+const $=id=>document.getElementById(id),R=4,G=40,px=2*R/G,rmin=.01,ax=.19,bx=.05,Dc=30,sm=ax+2*bx*Dc,LN10=Math.log(10);
+const tab=[[2,600],[5,300],[10,180],[20,105],[50,50],[100,28],[300,13]];
+function letOf(E){for(let i=0;i<tab.length-1;i++){const[a,la]=tab[i],[b,lb]=tab[i+1];if(E<=b){const t=Math.log(E/a)/Math.log(b/a);return Math.exp(Math.log(la)+t*(Math.log(lb)-Math.log(la)))}}return 13}
+const nu=d=>d<=Dc?ax*d+bx*d*d:ax*Dc+bx*Dc*Dc+sm*(d-Dc);
+function mul(a){return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function lem(D,LET,E,seed,keep){
+ const rmax=Math.max(.05*Math.pow(E,1.7),.05),K=1+2*Math.log(rmax/rmin),c=.1602*LET/(Math.PI*K);
+ const F=D/(.1602*LET),Rs=R+Math.min(rmax,10),N=Math.round(F*Math.PI*Rs*Rs),rnd=mul(seed),d=new Float32Array(G*G),pts=[];let inside=0;
+ for(let i=0;i<N;i++){const a=rnd()*6.2832,rr=Rs*Math.sqrt(rnd()),tx=rr*Math.cos(a),ty=rr*Math.sin(a);if(rr<R)inside++;if(keep&&rr<R)pts.push([tx,ty]);
+  const x0=Math.max(0,Math.floor((tx-rmax+R)/px)),x1=Math.min(G-1,Math.floor((tx+rmax+R)/px)),y0=Math.max(0,Math.floor((ty-rmax+R)/px)),y1=Math.min(G-1,Math.floor((ty+rmax+R)/px));
+  for(let iy=y0;iy<=y1;iy++)for(let ix=x0;ix<=x1;ix++){const dx=(ix+.5)*px-R-tx,dy=(iy+.5)*px-R-ty,r2=dx*dx+dy*dy;if(r2<=rmax*rmax)d[iy*G+ix]+=c/Math.max(r2,.01)}}
+ let s=0,n=0;for(let iy=0;iy<G;iy++)for(let ix=0;ix<G;ix++){const x=(ix+.5)*px-R,y=(iy+.5)*px-R;if(x*x+y*y<R*R){s+=nu(d[iy*G+ix]);n++}}
+ let corr=0,ra=rmin;for(let k=0;k<60;k++){const rb=ra*Math.pow(.1/rmin,1/60),rm=(ra+rb)/2;corr+=nu(c/(rm*rm))*2*Math.PI*rm*(rb-ra);ra=rb}
+ corr+=nu(c/(rmin*rmin))*Math.PI*rmin*rmin-nu(c/.01)*px*px;
+ return{lnS:s/n+Math.max(corr,0)*inside/(Math.PI*R*R),d,pts,N,inside,rmax}}
+function mkmA(LET){const y0=150,ys=(y0*y0/LET)*(1-Math.exp(-LET*LET/(y0*y0)));return{ys,a:.13+.05*(.1602/(Math.PI*.42*.42))*ys}}
+const d10=(a,b)=>b<1e-9?(a>1e-9?LN10/a:null):(-a+Math.sqrt(a*a+4*b*LN10))/(2*b);
+function col(v){const t=Math.min(1,Math.max(0,(Math.log10(Math.max(v,.01))+1)/4));return`hsl(${235-205*t},80%,${18+47*t}%)`}
+
+/* ---------- tabs ---------- */
+const TABS=['home','start','math','sim','articles'],HASH={home:'home',start:'start',math:'math',sim:'simulation',articles:'articles'};
+function showTab(n,push){TABS.forEach(k=>{const on=k===n;$('p-'+k).hidden=!on;$('t-'+k).setAttribute('aria-selected',on)});
+ if(push){try{history.replaceState(null,'','#'+HASH[n])}catch(e){}}
+ window.scrollTo(0,0)}
+TABS.forEach(k=>$('t-'+k).addEventListener('click',()=>showTab(k,true)));
+document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',e=>{e.preventDefault();showTab(b.dataset.go,true)}));
+function fromHash(){const h=(location.hash||'').slice(1),k=Object.keys(HASH).find(x=>HASH[x]===h);showTab(k||'home',false)}
+addEventListener('hashchange',fromHash);
+
+/* ---------- math tab ---------- */
+function mathRun(){
+ const a=+$('al').value,b=+$('be').value,D=+$('dd').value,dX=d10(ax,bx),dY=d10(a,b);
+ $('alV').textContent=a.toFixed(2)+' /Gy';$('beV').textContent=b.toFixed(3)+' /Gy²';$('ddV').textContent=D.toFixed(1)+' Gy';
+ const W=640,H=270,l=46,r=10,t=10,bt=32,pw=W-l-r,ph=H-t-bt,X=v=>l+pw*v/8,Y=v=>t+ph*Math.min(1,v/4.7);let s='';
+ for(const p of[1,.3,.1,.03,.01]){const y=Y(-Math.log(p));s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)" ${p==.1?'stroke-dasharray="5 4" stroke-width="1.5"':''}/><text x="${l-6}" y="${y+4}" text-anchor="end">${p*100}%</text>`}
+ for(let g=0;g<=8;g+=2)s+=`<text x="${X(g)}" y="${H-12}" text-anchor="middle">${g} Gy</text>`;
+ const line=(f,c,dash)=>{let p='';for(let i=0;i<=64;i++){const x=i*.125,v=f(x);if(v>4.7)break;p+=X(x)+','+Y(v)+' '}return`<polyline fill="none" stroke="var(${c})" stroke-width="2.5" ${dash?'stroke-dasharray="7 5"':''} points="${p}"/>`};
+ s+=line(x=>ax*x+bx*x*x,'--ph',true)+line(x=>a*x+b*x*x,'--lem',false);
+ s+=`<line x1="${X(D)}" x2="${X(D)}" y1="${t}" y2="${H-bt}" stroke="var(--acc)" stroke-dasharray="3 3"/>`;
+ s+=`<text x="${l+4}" y="${t+12}">survival (log scale)</text>`;
+ $('mc').innerHTML=s;
+ const dm=a*D+b*D*D,S=Math.exp(-dm),rbe=dY?dX/dY:null;
+ $('mstats').innerHTML=[['Survival at '+D.toFixed(1)+' Gy',(S*100).toFixed(S<.1?1:0)+'%'],['Dose for 10% survival',dY?dY.toFixed(2)+' Gy':'never'],['X-ray dose for 10%',dX.toFixed(2)+' Gy'],['RBE vs X-ray',rbe?rbe.toFixed(2):'n/a']].map(q=>`<div class="stat">${q[0]}<b>${q[1]}</b></div>`).join('');
+ const one=a*D,two=b*D*D,tot=one+two,p1=tot?one/tot*100:0,p2=100-p1;
+ $('split').innerHTML=tot?`<div style="width:${p1}%;background:var(--lem)">${p1>12?'one-hit '+p1.toFixed(0)+'%':''}</div><div style="width:${p2}%;background:var(--acc)">${p2>12?'two-hit '+p2.toFixed(0)+'%':''}</div>`:'';
+ $('splitT').textContent=tot?`At ${D.toFixed(1)} Gy: one-hit damage α×D = ${one.toFixed(2)}, two-hit damage β×D² = ${two.toFixed(2)}, total damage = ${tot.toFixed(2)}, so survival = e^(−${tot.toFixed(2)}) = ${(S*100).toFixed(S<.1?1:0)}%.`:'No damage at all: survival stays at 100%.'}
+$('pX').onclick=()=>{$('al').value=ax;$('be').value=bx;mathRun()};
+$('pC').onclick=()=>{$('al').value=(Math.round(mkmA(letOf(100)).a*100)/100);$('be').value=bx;mathRun()};
+['al','be','dd'].forEach(id=>$(id).addEventListener('input',mathRun));
+
+/* ---------- simulation tab ---------- */
+let S={},seed=7,cur=0;
+function run(){
+ const sl=+$('en').value,E=300*Math.pow(2/300,sl/100),LET=letOf(E),D=+$('ds').value;
+ $('enV').textContent=E.toFixed(0)+' MeV/u, LET '+LET.toFixed(0)+' keV/µm';$('dsV').textContent=D+' Gy';
+ const m=mkmA(LET),one=lem(D,LET,E,seed,true);
+ const ds=[];for(let i=0;i<=16;i++)ds.push(i*.5);
+ const L=ds.map(x=>x?lem(x,LET,E,11).lnS:0);
+ let dl=null;for(let i=1;i<L.length;i++)if(L[i]>=LN10){dl=ds[i-1]+.5*(LN10-L[i-1])/(L[i]-L[i-1]);break}
+ const dx=d10(ax,bx),dm=d10(m.a,.05);
+ S={E,LET,D,m,one,dx,dm,dl,rl:dl?dx/dl:null,rm:dx/dm,ds,L};
+ draw();chart();stats();step(cur)}
+function draw(){
+ const c1=$('cv1').getContext('2d'),c2=$('cv2').getContext('2d'),s=8,{one}=S;
+ [c1,c2].forEach(c=>{c.clearRect(0,0,320,320);c.save();c.beginPath();c.arc(160,160,160,0,7);c.clip()});
+ for(let iy=0;iy<G;iy++)for(let ix=0;ix<G;ix++){c1.fillStyle=col(one.d[iy*G+ix]);c1.fillRect(ix*s,iy*s,s,s)}
+ c1.fillStyle='#fff';one.pts.slice(0,300).forEach(p=>{c1.beginPath();c1.arc((p[0]+R)/px*s,(p[1]+R)/px*s,2,0,7);c1.fill()});
+ const step2=Math.max(2,Math.round(.84/px));
+ for(let by=0;by<G;by+=step2)for(let bx2=0;bx2<G;bx2+=step2){let t=0,n=0;for(let y=by;y<Math.min(G,by+step2);y++)for(let x=bx2;x<Math.min(G,bx2+step2);x++){t+=one.d[y*G+x];n++}
+  c2.fillStyle=col(t/n);c2.beginPath();c2.arc((bx2+step2/2)*s,(by+step2/2)*s,step2*s/2-1.5,0,7);c2.fill()}
+ [c1,c2].forEach(c=>{c.restore();c.strokeStyle='#94a3b8';c.lineWidth=2;c.beginPath();c.arc(160,160,159,0,7);c.stroke()})}
+function chart(){
+ const W=640,H=270,l=46,r=10,t=10,b=32,pw=W-l-r,ph=H-t-b,X=v=>l+pw*v/8,Y=v=>t+ph*Math.min(1,v/4.7);let s='';
+ for(const p of[1,.3,.1,.03,.01]){const y=Y(-Math.log(p));s+=`<line x1="${l}" x2="${W-r}" y1="${y}" y2="${y}" stroke="var(--line)" ${p==.1?'stroke-dasharray="5 4" stroke-width="1.5"':''}/><text x="${l-6}" y="${y+4}" text-anchor="end">${p*100}%</text>`}
+ for(let g=0;g<=8;g+=2)s+=`<text x="${X(g)}" y="${H-12}" text-anchor="middle">${g} Gy</text>`;
+ const line=(f,c)=>{let p='';for(let i=0;i<=16;i++)p+=X(i*.5)+','+Y(f(i*.5,i))+' ';return`<polyline fill="none" stroke="var(${c})" stroke-width="2.5" points="${p}"/>`};
+ s+=line(x=>ax*x+bx*x*x,'--ph')+line((x,i)=>S.L[i],'--lem')+line(x=>S.m.a*x+.05*x*x,'--mkm');
+ s+=`<line x1="${X(S.D)}" x2="${X(S.D)}" y1="${t}" y2="${H-b}" stroke="var(--acc)" stroke-dasharray="3 3"/>`;$('ch').innerHTML=s}
+function stats(){const f=v=>v?v.toFixed(2):'>8 Gy',{m}=S;
+ $('stats').innerHTML=[['LEM RBE₁₀',f(S.rl)],['MKM RBE₁₀',f(S.rm)],['MKM α (ion)',m.a.toFixed(2)+' /Gy'],['Saturated y*',m.ys.toFixed(0)+' keV/µm'],['Tracks in nucleus',S.one.inside],['Max δ-ray range',S.one.rmax<1?(S.one.rmax*1000).toFixed(0)+' nm':S.one.rmax.toFixed(0)+' µm']].map(a=>`<div class="stat">${a[0]}<b>${a[1]}</b></div>`).join('')}
+const names=['1. X-ray baseline','2. One ion track','3. LEM','4. MKM','5. Compare'];
+function step(i){cur=i;if(!S.m)return;
+ $('steps').innerHTML=names.map((n,j)=>`<button class="btn" aria-pressed="${j===i}" data-i="${j}">${n}</button>`).join('');
+ const hl=[['pChart'],['pLem'],['pLem','pChart'],['pMkm','pChart'],['pChart']][i];['pLem','pMkm','pChart'].forEach(id=>$(id).classList.toggle('hl',hl.includes(id)));
+ const f=v=>v?v.toFixed(2):'above 8';
+ $('stepText').innerHTML=[
+ `<p>Start with X-rays. Survival follows <code>−ln S = 0.19·D + 0.05·D²</code> (grey curve). To reach 10% survival you need <b>${S.dx.toFixed(1)} Gy</b>. Both models predict a carbon-ion curve that bends down faster, and RBE₁₀ is how many times less ion dose reaches the same 10%.</p>`,
+ `<p>An ion deposits energy along a thin line. At your energy (<b>${S.E.toFixed(0)} MeV/u</b>, LET <b>${S.LET.toFixed(0)} keV/µm</b>) the dose inside a track’s core is enormous while the nucleus average is only ${S.D} Gy. In the LEM panel the same ${S.D} Gy arrives as <b>${S.one.inside}</b> tracks through the nucleus. Lower the energy and watch hot spots get fiercer but fewer.</p>`,
+ `<p><b>LEM</b> asks, spot by spot, “what would X-rays do at this local dose?” and averages the answers. Hot spots count only up to the 30 Gy cut-off, then add damage linearly. Result: <b>RBE₁₀ = ${f(S.rl)}</b> (orange curve). Fire new tracks to see that single cells vary.</p>`,
+ `<p><b>MKM</b> works at domain scale (MKM panel). It turns LET into a saturated value y* = <b>${S.m.ys.toFixed(0)}</b> keV/µm, which raises the linear term to α = <b>${S.m.a.toFixed(2)}</b> /Gy while β stays 0.05. Result: <b>RBE₁₀ = ${f(S.rm)}</b> (teal curve). Past about 100 keV/µm extra LET is partly “wasted”, so the model flattens.</p>`,
+ `<p>LEM gives <b>${f(S.rl)}</b>, MKM gives <b>${f(S.rm)}</b>, same beam, same cell. They are built from different assumptions (spatial dose and a cut-off versus domain energy and saturation). Slide energy from entrance to peak and note where they separate: that gap is why clinics must convert dose constraints when switching models.</p>`][i]}
+$('steps').addEventListener('click',e=>{const b=e.target.closest('button');if(b)step(+b.dataset.i)});
+$('next').onclick=()=>step(Math.min(4,cur+1));$('prev').onclick=()=>step(Math.max(0,cur-1));
+$('rs').onclick=()=>{seed=Math.floor(Math.random()*1e6);run()};
+['en','ds'].forEach(id=>$(id).addEventListener('input',run));
+/* ---------- home teaser and articles ---------- */
+function glance(){const E=100,LET=letOf(E),ds=[];for(let i=0;i<=16;i++)ds.push(i*.5);
+ const L=ds.map(x=>x?lem(x,LET,E,11).lnS:0);let dl=null;for(let i=1;i<L.length;i++)if(L[i]>=LN10){dl=ds[i-1]+.5*(LN10-L[i-1])/(L[i]-L[i-1]);break}
+ const dx=d10(ax,bx),rl=dl?dx/dl:null,rm=dx/d10(mkmA(LET).a,bx);
+ if(!rl)return;$('gL').textContent=rl.toFixed(2);$('gM').textContent=rm.toFixed(2);
+ $('gT').textContent='RBE for carbon ions at 100 MeV/u (10% survival). A higher number means the ion is more damaging than X-rays. Here LEM predicts about '+Math.round((rl/rm-1)*100)+'% more than MKM.'}
+/* Add each article here: n = label, title, blurb, url (leave url empty until the link is ready) */
+const ARTICLES=[
+ {n:'Article 1',title:'How DNA Repair Science Protects Astronauts and Fight Tumors',blurb:'How space radiation damages DNA, and how the same repair mechanisms help protect crews and target cancer on Earth.',url:'https://medium.com/@AditiPanchagnula/how-dna-repair-science-protects-astronauts-and-fight-tumors-d50592df1ab7'},
+ {n:'Article 2',title:'Building a Biophysical Simulator: Comparing LEM and MKM Models to Predict Heavy-Ion Cell Death',blurb:'How I built a simplified simulator to compare the two models and estimate how much more damaging carbon ions are than X-rays.',url:'https://medium.com/@AditiPanchagnula/building-a-biophysical-simulator-comparing-lem-and-mkm-models-to-predict-heavy-ion-cell-deathtl-dr-87a86b169ebd'},
+ {n:'Article 3',title:'Rethinking Space Radiation Risk: Closing the Biological Measurement Gap',blurb:'Why space agencies need reliable biological measurements, like DNA damage, to tell which risk model is right for Mars missions.',url:'https://medium.com/@AditiPanchagnula/rethinking-space-radiation-risk-closing-the-biological-measurement-gap-7411758de192'}];
+function arts(){const e=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+ $('artList').innerHTML=ARTICLES.map(a=>a.url?`<a class="art" href="${e(a.url)}" target="_blank" rel="noopener noreferrer"><span class="n">${e(a.n)}</span><h2>${e(a.title)}</h2><p>${e(a.blurb)}</p><span class="go">Read the article →</span></a>`:`<div class="art"><span class="n">${e(a.n)}</span><h2>${e(a.title)}</h2><p>${e(a.blurb)}</p><span class="soon">Link coming soon</span></div>`).join('')}
+run();mathRun();glance();arts();fromHash();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
